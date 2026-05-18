@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a56db">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Harcama Takip">
+<title>Harcama Takip</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --accent:#1a56db;--accent2:#0e9f6e;--danger:#e02424;--warn:#d97706;--purple:#7c3aed;
+  --bg:#f3f4f6;--surface:#ffffff;--surface2:#f9fafb;--border:#e5e7eb;
+  --text:#111827;--text2:#6b7280;--text3:#9ca3af;
+}
+html,body{height:100%;background:var(--bg);font-family:'Nunito',sans-serif;color:var(--text);font-size:15px}
+.app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);padding-bottom:72px}
+
+/* TOP BAR */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50}
+.topbar-title{font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px;color:var(--accent)}
+.topbar-month{font-size:13px;color:var(--text2);font-weight:500}
+
+/* BOTTOM NAV */
+.navbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:99;padding:6px 0 max(10px, env(safe-area-inset-bottom))}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:none;background:none;cursor:pointer;color:var(--text3);font-size:11px;font-weight:600;padding:6px 0;font-family:'Nunito',sans-serif}
+.nb.active{color:var(--accent)}
+.nb svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* PAGES */
+.page{display:none;padding:16px}
+.page.on{display:block}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+
+/* METRIC GRID */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.mcard{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.mcard-label{font-size:12px;color:var(--text2);margin-bottom:6px;font-weight:600;display:flex;align-items:center;gap:5px}
+.mcard-label svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5}
+.mcard-val{font-size:22px;font-weight:700}
+.c-blue{color:var(--accent)}.c-green{color:var(--accent2)}.c-red{color:var(--danger)}
+
+/* SECTION HEADER */
+.sec-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sec-title{font-size:14px;font-weight:700;color:var(--text2)}
+.txt-btn{background:none;border:1px solid var(--border);border-radius:8px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer;color:var(--text2);font-family:'Nunito',sans-serif}
+
+/* PAYMENT ITEM */
+.pi{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+.pi:last-child{border-bottom:none;padding-bottom:2px}
+.pi-ico{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pi-ico svg{width:18px;height:18px;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.pi-info{flex:1;min-width:0}
+.pi-name{font-size:14px;font-weight:700;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.pi-sub{font-size:12px;color:var(--text2);margin-top:2px;font-weight:500}
+.pi-right{text-align:right;flex-shrink:0}
+.pi-amt{font-size:15px;font-weight:700}
+.pi-inst{font-size:11px;color:var(--text2);font-weight:500}
+
+/* BADGES */
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.bd{background:#fee2e2;color:#991b1b}
+.bw{background:#fef3c7;color:#92400e}
+.bi{background:#dbeafe;color:#1e40af}
+.bs{background:#d1fae5;color:#065f46}
+
+/* PROGRESS */
+.prog-row{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px}
+.prog-bar{height:10px;background:var(--bg);border-radius:5px;overflow:hidden;border:1px solid var(--border)}
+.prog-fill{height:100%;border-radius:5px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.prog-note{font-size:12px;color:var(--text3);margin-top:5px;font-weight:500}
+
+/* FORM */
+.form-group{margin-bottom:12px}
+.form-label{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:5px;display:block}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input,select{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:11px;font-size:14px;font-weight:500;background:var(--surface2);color:var(--text);font-family:'Nunito',sans-serif;outline:none;transition:border-color .2s}
+input:focus,select:focus{border-color:var(--accent)}
+.btn{width:100%;padding:12px;border:1.5px solid var(--border);border-radius:11px;font-size:14px;font-weight:700;cursor:pointer;background:none;color:var(--text);font-family:'Nunito',sans-serif;transition:all .15s}
+.btn:active{transform:scale(.98)}
+.btn-p{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-d{color:var(--danger);border-color:#fca5a5}
+.btn-row{display:flex;gap:8px;margin-top:6px}
+.btn-row .btn{flex:1}
+.del-btn{background:none;border:none;cursor:pointer;padding:6px;color:var(--text3);border-radius:8px}
+.del-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;display:block}
+
+/* CALENDAR */
+.cal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cal-nav{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:6px 14px;cursor:pointer;font-size:18px;color:var(--text);font-family:'Nunito',sans-serif}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cdn{font-size:11px;font-weight:700;color:var(--text3);text-align:center;padding:4px 0}
+.cd{font-size:13px;font-weight:600;text-align:center;padding:7px 2px;border-radius:10px;cursor:pointer;position:relative;min-height:32px;line-height:18px;transition:background .15s}
+.cd:active{background:var(--bg)}
+.cd.today{background:#dbeafe;color:#1e40af;font-weight:700}
+.cd.has-p::after{content:'';width:5px;height:5px;border-radius:50%;background:var(--danger);position:absolute;bottom:2px;left:50%;transform:translateX(-50%)}
+.cd.other{color:var(--text3);opacity:.4}
+
+/* REMINDER */
+.remind-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.remind-item:last-child{border-bottom:none}
+.ri-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.ri-info{flex:1}
+.ri-title{font-size:14px;font-weight:600}
+.ri-sub{font-size:12px;color:var(--text2);margin-top:1px;font-weight:500}
+.toggle{width:44px;height:25px;border-radius:13px;border:none;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.ton{background:var(--accent)}
+.toff{background:#d1d5db}
+.toggle::after{content:'';width:19px;height:19px;border-radius:50%;background:#fff;position:absolute;top:3px;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.ton::after{left:22px}
+.toff::after{left:3px}
+
+/* MONTH NAV */
+.month-nav{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.month-nav span{flex:1;text-align:center;font-size:15px;font-weight:700}
+
+/* SUMMARY */
+.sum-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:14px;font-weight:500}
+.sum-row:last-child{border-bottom:none;font-weight:700;font-size:15px}
+.cat-row{margin-bottom:13px}
+.cat-row:last-child{margin-bottom:0}
+.cat-label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:5px}
+
+.empty{text-align:center;padding:28px 12px;color:var(--text3);font-size:14px;line-height:1.7;font-weight:500}
+.form-card-title{font-size:15px;font-weight:700;margin-bottom:14px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="topbar-title">
+      <svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>
+      Harcama Takip
+    </div>
+    <span class="topbar-month" id="top-month"></span>
+  </div>
+
+  <!-- ANA SAYFA -->
+  <div id="p-ana" class="page on">
+    <div class="grid2">
+      <div class="mcard">
+        <div class="mcard-label"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Maaş</div>
+        <div class="mcard-val c-blue" id="m-maas">₺0</div>
+      </div>
+      <div class="mcard">
+        <div class="mcard-label"><svg viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 00-1-1H5a2 2 0 000 4h15a1 1 0 011 1v4h-3a2 2 0 000 4h3a1 1 0 001-1v-2a1 1 0 00-1-1"/></svg>Hesapta</div>
+        <div class="mcard-val c-green" id="m-hesap">₺0</div>
+      </div>
+      <div class="mcard">
+        <div class="mcard-label"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>Bu Ay Borç</div>
+        <div class="mcard-val c-red" id="m-borc">₺0</div>
+      </div>
+      <div class="mcard">
+        <div class="mcard-label"><svg viewBox="0 0 24 24"><path d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><circle cx="12" cy="12" r="2"/></svg>Kalan</div>
+        <div class="mcard-val" id="m-kalan">₺0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-hdr">
+        <span class="sec-title">Yaklaşan Ödemeler</span>
+        <button class="txt-btn" onclick="goPage('p-odemeler')">Tümünü gör</button>
+      </div>
+      <div id="upcoming-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-hdr"><span class="sec-title">Bütçe Kullanımı</span></div>
+      <div class="prog-row"><span id="prog-used">Ödeme: ₺0</span><span id="prog-sal">Maaş: ₺0</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+      <div class="prog-note" id="prog-pct">%0 kullanıldı</div>
+    </div>
+  </div>
+
+  <!-- ÖDEMELER -->
+  <div id="p-odemeler" class="page">
+    <button class="btn btn-p" style="margin-bottom:14px" onclick="toggleForm()">+ Yeni Ödeme Ekle</button>
+
+    <div class="card" id="add-form" style="display:none">
+      <div class="form-card-title">Yeni Ödeme</div>
+      <div class="form-group">
+        <label class="form-label">Ödeme Adı</label>
+        <input type="text" id="f-name" placeholder="Kredi kartı, kira...">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Toplam Tutar (₺)</label>
+          <input type="number" id="f-amt" placeholder="0" min="0" inputmode="numeric">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Taksit Sayısı</label>
+          <input type="number" id="f-inst" value="1" min="1" inputmode="numeric">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Her Ay Kaçında</label>
+          <input type="number" id="f-day" placeholder="1-31" min="1" max="31" inputmode="numeric">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Kategori</label>
+          <select id="f-cat">
+            <option>Kredi Kartı</option>
+            <option>Kira</option>
+            <option>Fatura</option>
+            <option>Kredi</option>
+            <option>Abonelik</option>
+            <option>Diğer</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Başlangıç Ayı</label>
+        <input type="month" id="f-start">
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="toggleForm()">İptal</button>
+        <button class="btn btn-p" onclick="addOdeme()">Kaydet</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-hdr"><span class="sec-title">Tüm Ödemeler</span></div>
+      <div id="all-list"></div>
+    </div>
+  </div>
+
+  <!-- TAKVİM -->
+  <div id="p-takvim" class="page">
+    <div class="card">
+      <div class="cal-hdr">
+        <button class="cal-nav" onclick="calNav(-1)">‹</button>
+        <span style="font-size:16px;font-weight:700" id="cal-title"></span>
+        <button class="cal-nav" onclick="calNav(1)">›</button>
+      </div>
+      <div class="cal-grid" id="cal-names"></div>
+      <div class="cal-grid" id="cal-days" style="margin-top:5px"></div>
+    </div>
+    <div class="card">
+      <div class="sec-hdr"><span class="sec-title" id="cal-sel-label">Bu Aydaki Ödemeler</span></div>
+      <div id="cal-list"></div>
+    </div>
+  </div>
+
+  <!-- ÖZET -->
+  <div id="p-ozet" class="page">
+    <div class="month-nav">
+      <button class="cal-nav" onclick="sumNav(-1)">‹</button>
+      <span id="sum-month-label"></span>
+      <button class="cal-nav" onclick="sumNav(1)">›</button>
+    </div>
+    <div class="grid2">
+      <div class="mcard"><div class="mcard-label">Toplam Ödeme</div><div class="mcard-val c-red" id="s-total">₺0</div></div>
+      <div class="mcard"><div class="mcard-label">Ödeme Sayısı</div><div class="mcard-val" id="s-count">0</div></div>
+      <div class="mcard"><div class="mcard-label">Maaş Sonrası</div><div class="mcard-val c-green" id="s-after">₺0</div></div>
+      <div class="mcard"><div class="mcard-label">Bütçe Kullanım</div><div class="mcard-val" id="s-pct">%0</div></div>
+    </div>
+    <div class="card">
+      <div class="sec-hdr"><span class="sec-title">Ay Detayı</span></div>
+      <div id="sum-list"></div>
+    </div>
+    <div class="card">
+      <div class="sec-hdr"><span class="sec-title">Kategori Dağılımı</span></div>
+      <div id="cat-list"></div>
+    </div>
+  </div>
+
+  <!-- AYARLAR -->
+  <div id="p-ayarlar" class="page">
+    <div class="card">
+      <div class="form-card-title">Finansal Bilgiler</div>
+      <div class="form-group">
+        <label class="form-label">Aylık Maaş (₺)</label>
+        <input type="number" id="s-maas" placeholder="0" inputmode="numeric">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Hesaptaki Para (₺)</label>
+        <input type="number" id="s-hesap" placeholder="0" inputmode="numeric">
+      </div>
+      <button class="btn btn-p" onclick="saveAyar()">Kaydet</button>
+    </div>
+
+    <div class="card">
+      <div class="form-card-title">Hatırlatıcılar</div>
+      <div class="remind-item">
+        <div class="ri-dot" style="background:#e02424"></div>
+        <div class="ri-info">
+          <div class="ri-title">Ödeme günü hatırlatıcı</div>
+          <div class="ri-sub">Ödeme günü bildirim al</div>
+        </div>
+        <button class="toggle ton" onclick="this.className='toggle '+(this.className.includes('ton')?'toff':'ton')"></button>
+      </div>
+      <div class="remind-item">
+        <div class="ri-dot" style="background:#d97706"></div>
+        <div class="ri-info">
+          <div class="ri-title">3 gün önceden hatırlat</div>
+          <div class="ri-sub">Ödemeden 3 gün önce bildirim</div>
+        </div>
+        <button class="toggle ton" onclick="this.className='toggle '+(this.className.includes('ton')?'toff':'ton')"></button>
+      </div>
+      <div class="remind-item">
+        <div class="ri-dot" style="background:#1a56db"></div>
+        <div class="ri-info">
+          <div class="ri-title">Ay sonu özet bildirimi</div>
+          <div class="ri-sub">Her ayın son günü özet</div>
+        </div>
+        <button class="toggle toff" onclick="this.className='toggle '+(this.className.includes('ton')?'toff':'ton')"></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="form-card-title" style="color:var(--danger)">Veri Yönetimi</div>
+      <button class="btn btn-d" onclick="clearAll()">Tüm Verileri Sil</button>
+    </div>
+  </div>
+</div>
+
+<!-- NAV BAR -->
+<nav class="navbar">
+  <button class="nb active" id="nb-ana" onclick="goPage('p-ana')">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Ana
+  </button>
+  <button class="nb" id="nb-odemeler" onclick="goPage('p-odemeler')">
+    <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+    Ödemeler
+  </button>
+  <button class="nb" id="nb-takvim" onclick="goPage('p-takvim')">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    Takvim
+  </button>
+  <button class="nb" id="nb-ozet" onclick="goPage('p-ozet')">
+    <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    Özet
+  </button>
+  <button class="nb" id="nb-ayarlar" onclick="goPage('p-ayarlar')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    Ayarlar
+  </button>
+</nav>
+
+<script>
+var MONTHS = ['Ocak','Subat','Mart','Nisan','Mayis','Haziran','Temmuz','Agustos','Eylul','Ekim','Kasim','Aralik'];
+var MONTHS_TR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+var CAT_COL = {'Kredi Kartı':'#1a56db','Kira':'#0e9f6e','Fatura':'#d97706','Kredi':'#e02424','Abonelik':'#7c3aed','Diğer':'#6b7280'};
+
+var S = {payments:[], salary:0, balance:0};
+var calD = new Date();
+var sumDate2 = new Date();
+calD.setDate(1);
+
+function load() {
+  try { var d = localStorage.getItem('htrk3'); if(d) S = JSON.parse(d); } catch(e){}
+  document.getElementById('s-maas').value = S.salary || '';
+  document.getElementById('s-hesap').value = S.balance || '';
+}
+function save() { try { localStorage.setItem('htrk3', JSON.stringify(S)); } catch(e){} }
+
+function fmt(n) { return '₺' + Math.round(n).toLocaleString('tr-TR'); }
+function pct(a,b) { return b > 0 ? Math.round(a/b*100) : 0; }
+
+function getMP(y, m) {
+  var result = [];
+  S.payments.forEach(function(p) {
+    var sd = new Date(p.start + '-01');
+    var diff = (y - sd.getFullYear()) * 12 + (m - sd.getMonth());
+    if (diff >= 0 && diff < p.inst) {
+      result.push(Object.assign({}, p, {no: diff+1, monthAmt: p.amt/p.inst}));
+    }
+  });
+  result.sort(function(a,b){ return a.day - b.day; });
+  return result;
+}
+
+function piHTML(p, showDel, idx) {
+  var col = CAT_COL[p.category] || '#6b7280';
+  var n = new Date(); var today = n.getDate(); var diff = p.day - today;
+  var badge = '';
+  if (!showDel) {
+    badge = diff === 0 ? '<span class="badge bd">Bugün</span>' :
+            (diff > 0 && diff <= 3) ? '<span class="badge bw">' + diff + ' gün</span>' :
+            '<span class="badge bi">' + p.day + '. gün</span>';
+  }
+  var right = showDel
+    ? '<div class="pi-right"><div class="pi-amt">' + fmt(p.amt) + '</div><button class="del-btn" onclick="delOdeme(' + idx + ')" aria-label="Sil"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></div>'
+    : '<div class="pi-right"><div class="pi-amt">' + fmt(p.monthAmt) + '</div><div class="pi-inst">' + p.no + '/' + p.inst + ' taksit</div></div>';
+  var catLabel = p.category || 'Diger';
+  return '<div class="pi">' +
+    '<div class="pi-ico" style="background:' + col + '18">' +
+    '<svg viewBox="0 0 24 24" width="18" height="18" stroke="' + col + '" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>' +
+    '<div class="pi-info"><div class="pi-name">' + p.name + badge + '</div>' +
+    '<div class="pi-sub">' + p.day + '. gün • ' + catLabel + (showDel ? ' • ' + p.inst + ' taksit' : '') + '</div></div>' +
+    right + '</div>';
+}
+
+function renderAna() {
+  var n = new Date(), y = n.getFullYear(), m = n.getMonth();
+  document.getElementById('top-month').textContent = MONTHS_TR[m] + ' ' + y;
+  document.getElementById('m-maas').textContent = fmt(S.salary);
+  document.getElementById('m-hesap').textContent = fmt(S.balance);
+  var mp = getMP(y, m);
+  var total = mp.reduce(function(s,p){ return s+p.monthAmt; }, 0);
+  document.getElementById('m-borc').textContent = fmt(total);
+  var rem = (S.balance||0) - total;
+  var rel = document.getElementById('m-kalan');
+  rel.textContent = fmt(rem);
+  rel.className = 'mcard-val ' + (rem >= 0 ? 'c-green' : 'c-red');
+  var today = n.getDate();
+  var up = mp.filter(function(p){ return p.day >= today; }).slice(0,5);
+  document.getElementById('upcoming-list').innerHTML = up.length
+    ? up.map(function(p){ return piHTML(p, false); }).join('')
+    : '<div class="empty">Bu ay için yaklaşan ödeme yok.<br>Ödemeler sekmesinden ekleyebilirsin.</div>';
+  var sal = S.salary || 0;
+  var p2 = pct(total, sal);
+  document.getElementById('prog-used').textContent = 'Ödeme: ' + fmt(total);
+  document.getElementById('prog-sal').textContent = 'Maaş: ' + fmt(sal);
+  document.getElementById('prog-fill').style.width = Math.min(p2, 100) + '%';
+  document.getElementById('prog-fill').style.background = p2 > 90 ? '#e02424' : p2 > 60 ? '#d97706' : '#0e9f6e';
+  document.getElementById('prog-pct').textContent = '%' + p2 + ' kullanıldı';
+}
+
+function renderOdemeler() {
+  var n = new Date(), y = n.getFullYear(), m = n.getMonth();
+  var el = document.getElementById('all-list');
+  if (!S.payments.length) { el.innerHTML = '<div class="empty">Henüz ödeme eklenmedi.</div>'; return; }
+  var mp = getMP(y, m);
+  el.innerHTML = S.payments.map(function(p, i) {
+    var mop = mp.find(function(x){ return x.id === p.id; });
+    var merged = Object.assign({}, p, mop || {no:'-', inst:p.inst, monthAmt:p.amt/p.inst});
+    return piHTML(Object.assign({}, merged, {amt: p.amt}), true, i);
+  }).join('');
+}
+
+function delOdeme(i) {
+  if (confirm('Bu ödemeyi silmek istiyor musunuz?')) {
+    S.payments.splice(i, 1); save(); renderOdemeler(); renderAna(); renderSum();
+  }
+}
+
+function toggleForm() {
+  var f = document.getElementById('add-form');
+  f.style.display = f.style.display === 'none' ? 'block' : 'none';
+  if (f.style.display === 'block') {
+    var n = new Date();
+    document.getElementById('f-start').value = n.getFullYear() + '-' + String(n.getMonth()+1).padStart(2,'0');
+  }
+}
+
+function addOdeme() {
+  var name = document.getElementById('f-name').value.trim();
+  var amt = parseFloat(document.getElementById('f-amt').value);
+  var inst = parseInt(document.getElementById('f-inst').value) || 1;
+  var day = parseInt(document.getElementById('f-day').value);
+  var cat = document.getElementById('f-cat').value;
+  var start = document.getElementById('f-start').value;
+  if (!name || !amt || !day || !start) { alert('Lütfen tüm alanları doldurun.'); return; }
+  if (day < 1 || day > 31) { alert('Geçerli bir gün girin (1-31).'); return; }
+  S.payments.push({id: Date.now(), name:name, amt:amt, inst:inst, day:day, category:cat, start:start});
+  save(); toggleForm();
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-amt').value = '';
+  document.getElementById('f-inst').value = '1';
+  document.getElementById('f-day').value = '';
+  renderOdemeler(); renderAna(); renderSum();
+}
+
+function renderCal() {
+  var y = calD.getFullYear(), m = calD.getMonth();
+  document.getElementById('cal-title').textContent = MONTHS_TR[m] + ' ' + y;
+  var days = ['Pt','Sa','Ça','Pe','Cu','Ct','Pz'];
+  document.getElementById('cal-names').innerHTML = days.map(function(d){ return '<div class="cdn">'+d+'</div>'; }).join('');
+  var first = new Date(y, m, 1);
+  var startDay = (first.getDay() + 6) % 7;
+  var dim = new Date(y, m+1, 0).getDate();
+  var today = new Date();
+  var mp = getMP(y, m);
+  var payDays = {};
+  mp.forEach(function(p){ payDays[p.day] = true; });
+  var html = '';
+  for (var i = 0; i < startDay; i++) html += '<div class="cd other"></div>';
+  for (var d = 1; d <= dim; d++) {
+    var isT = today.getFullYear()===y && today.getMonth()===m && today.getDate()===d;
+    var hasP = payDays[d];
+    var dd = d;
+    html += '<div class="cd' + (isT?' today':'') + (hasP?' has-p':'') + '" onclick="calDay('+y+','+m+','+dd+')">' + d + '</div>';
+  }
+  document.getElementById('cal-days').innerHTML = html;
+  showCalMonth(y, m);
+}
+function showCalMonth(y, m) {
+  var mp = getMP(y, m);
+  document.getElementById('cal-sel-label').textContent = MONTHS_TR[m] + ' ' + y + ' Ödemeleri';
+  document.getElementById('cal-list').innerHTML = mp.length
+    ? mp.map(function(p){ return piHTML(p, false); }).join('')
+    : '<div class="empty">Bu ayda ödeme yok.</div>';
+}
+function calDay(y, m, d) {
+  var mp = getMP(y, m).filter(function(p){ return p.day === d; });
+  document.getElementById('cal-sel-label').textContent = d + ' ' + MONTHS_TR[m] + ' Ödemeleri';
+  document.getElementById('cal-list').innerHTML = mp.length
+    ? mp.map(function(p){ return piHTML(p, false); }).join('')
+    : '<div class="empty">Bu günde ödeme yok.</div>';
+}
+function calNav(dir) { calD.setMonth(calD.getMonth() + dir); renderCal(); }
+
+function renderSum() {
+  var y = sumDate2.getFullYear(), m = sumDate2.getMonth();
+  document.getElementById('sum-month-label').textContent = MONTHS_TR[m] + ' ' + y;
+  var mp = getMP(y, m);
+  var total = mp.reduce(function(s,p){ return s+p.monthAmt; }, 0);
+  var sal = S.salary || 0;
+  document.getElementById('s-total').textContent = fmt(total);
+  document.getElementById('s-count').textContent = mp.length;
+  document.getElementById('s-after').textContent = fmt(sal - total);
+  document.getElementById('s-pct').textContent = '%' + pct(total, sal);
+  var sl = document.getElementById('sum-list');
+  sl.innerHTML = mp.length
+    ? mp.map(function(p){ return '<div class="sum-row"><span>' + p.name + ' <span style="font-size:11px;color:var(--text3)">' + p.no + '/' + p.inst + '</span></span><span>' + fmt(p.monthAmt) + '</span></div>'; }).join('') +
+      '<div class="sum-row"><span>Toplam</span><span style="color:var(--danger)">' + fmt(total) + '</span></div>'
+    : '<div class="empty">Bu ayda ödeme yok.</div>';
+  var cats = {};
+  mp.forEach(function(p){ cats[p.category] = (cats[p.category]||0) + p.monthAmt; });
+  var cl = document.getElementById('cat-list');
+  var catKeys = Object.keys(cats);
+  if (!catKeys.length) { cl.innerHTML = '<div class="empty">Veri yok.</div>'; return; }
+  catKeys.sort(function(a,b){ return cats[b]-cats[a]; });
+  cl.innerHTML = catKeys.map(function(cat) {
+    var amt = cats[cat];
+    var col = CAT_COL[cat] || '#6b7280';
+    var p2 = total > 0 ? Math.round(amt/total*100) : 0;
+    return '<div class="cat-row">' +
+      '<div class="cat-label"><span style="color:'+col+';font-weight:700">'+cat+'</span><span>'+fmt(amt)+' (%'+p2+')</span></div>' +
+      '<div class="prog-bar"><div class="prog-fill" style="width:'+p2+'%;background:'+col+'"></div></div></div>';
+  }).join('');
+}
+function sumNav(d) { sumDate2.setMonth(sumDate2.getMonth() + d); renderSum(); }
+
+function saveAyar() {
+  S.salary = parseFloat(document.getElementById('s-maas').value) || 0;
+  S.balance = parseFloat(document.getElementById('s-hesap').value) || 0;
+  save(); renderAna(); renderSum(); alert('Kaydedildi!');
+}
+
+function clearAll() {
+  if (confirm('Tüm veriler silinecek. Emin misiniz?')) {
+    S = {payments:[], salary:0, balance:0}; save();
+    document.getElementById('s-maas').value = '';
+    document.getElementById('s-hesap').value = '';
+    renderAna(); renderOdemeler(); renderSum(); renderCal();
+  }
+}
+
+var PAGES = ['p-ana','p-odemeler','p-takvim','p-ozet','p-ayarlar'];
+var NBS = ['nb-ana','nb-odemeler','nb-takvim','nb-ozet','nb-ayarlar'];
+function goPage(id) {
+  PAGES.forEach(function(p){ document.getElementById(p).classList.remove('on'); });
+  NBS.forEach(function(n){ document.getElementById(n).classList.remove('active'); });
+  document.getElementById(id).classList.add('on');
+  document.getElementById(id.replace('p-','nb-')).classList.add('active');
+  window.scrollTo(0,0);
+  if (id==='p-takvim') renderCal();
+  if (id==='p-ozet') renderSum();
+  if (id==='p-odemeler') renderOdemeler();
+  if (id==='p-ana') renderAna();
+}
+
+// Demo veriler
+load();
+var demo = [
+  {id:1, name:'Kredi Kartı', amt:6000, inst:12, day:15, category:'Kredi Kartı', start:'2025-01'},
+  {id:2, name:'Ev Kirası', amt:8000, inst:1, day:1, category:'Kira', start:'2026-05'},
+  {id:3, name:'Araç Kredisi', amt:18000, inst:24, day:20, category:'Kredi', start:'2025-06'},
+  {id:4, name:'Netflix', amt:180, inst:1, day:8, category:'Abonelik', start:'2026-05'}
+];
+if (!S.payments.length) {
+  S.payments = demo; S.salary = 25000; S.balance = 32000;
+  document.getElementById('s-maas').value = 25000;
+  document.getElementById('s-hesap').value = 32000;
+  save();
+}
+renderAna();
+</script>
+</body>
+</html>
